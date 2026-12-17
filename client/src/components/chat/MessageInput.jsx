@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { INPUT_HINT } from '../../lib/privacyNotice';
 
 const MAX_ROWS = 6;
 const LINE_HEIGHT = 24; // approximate line height in px
@@ -452,6 +453,14 @@ export default function MessageInput({
       <p className="mt-1.5 text-xs text-gray-400 text-center">
         Enter로 전송 · Shift+Enter로 줄바꿈
       </p>
+      {!isTeacher && (
+        <p
+          className="mt-0.5 text-[11px] text-gray-400 text-center"
+          data-testid="input-privacy-hint"
+        >
+          {INPUT_HINT}
+        </p>
+      )}
     </div>
   );
 }

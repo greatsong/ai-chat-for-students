@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { FIRST_VISIT_KEY, PRIVACY_NOTICE_LINES } from '../../lib/privacyNotice';
 
 const DEFAULT_FIRST_VISIT_MESSAGE =
   '여러분이 바르게 AI를 사용하도록 돕고, AI를 활용하여 자기주도적으로 깊이있게 학습하고 탐구하는 모습을 칭찬하고 격려하기 위해 채팅 내용은 기록됩니다. 따라서 학습 목적 외에 AI를 활용하거나 모든 것을 AI에게 맡기는 형태로 AI를 사용하지 않길 바랍니다.';
@@ -44,14 +45,14 @@ export default function WelcomeScreen({ onSendMessage, firstVisitMessage, userRo
   useEffect(() => {
     // 교사/관리자는 첫 방문 안내 표시 안 함
     if (isTeacherOrAdmin) return;
-    const seen = localStorage.getItem('first_visit_seen');
+    const seen = localStorage.getItem(FIRST_VISIT_KEY);
     if (!seen) {
       setShowFirstVisit(true);
     }
   }, [isTeacherOrAdmin]);
 
   const dismissFirstVisit = () => {
-    localStorage.setItem('first_visit_seen', 'true');
+    localStorage.setItem(FIRST_VISIT_KEY, 'true');
     setShowFirstVisit(false);
   };
 
@@ -100,9 +101,14 @@ export default function WelcomeScreen({ onSendMessage, firstVisitMessage, userRo
               </div>
               <h2 className="text-lg font-bold text-gray-900">안내 사항</h2>
             </div>
-            <p className="text-sm text-gray-700 leading-relaxed mb-6">
+            <p className="text-sm text-gray-700 leading-relaxed mb-4">
               {firstVisitMessage || DEFAULT_FIRST_VISIT_MESSAGE}
             </p>
+            <ul className="mb-6 space-y-1.5 text-sm text-gray-700 leading-relaxed list-disc pl-5">
+              {PRIVACY_NOTICE_LINES.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
             <button
               onClick={dismissFirstVisit}
               className="w-full py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors"
@@ -141,11 +147,15 @@ export default function WelcomeScreen({ onSendMessage, firstVisitMessage, userRo
         {/* 안내 메시지 배너 */}
         <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3">
           <span className="text-lg mt-0.5">📋</span>
-          <p className="text-xs text-amber-800 leading-relaxed">
-            이 앱은 당곡고등학교 학생들이 <strong>학습에 필요한 용도로만</strong> 사용되도록
-            개발되었습니다. 학생들의 <strong>채팅 기록은 저장</strong>되며, 교사가 수업 지도
-            목적으로 열람할 수 있습니다.
-          </p>
+          <div className="text-xs text-amber-800 leading-relaxed space-y-1">
+            <p>
+              이 앱은 당곡고등학교 학생들이 <strong>학습에 필요한 용도로만</strong> 사용되도록
+              개발되었습니다.
+            </p>
+            {PRIVACY_NOTICE_LINES.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
         </div>
 
         {/* 추천 프롬프트 그리드 */}
