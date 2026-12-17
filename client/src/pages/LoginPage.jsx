@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import useAuthStore from '../stores/authStore';
+import { PRIVACY_NOTICE_LINES } from '../lib/privacyNotice';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
@@ -294,7 +295,7 @@ export default function LoginPage() {
             <h2 className="text-lg font-bold text-gray-900 mb-2">개인정보 제공 동의</h2>
             <p className="text-sm text-gray-500 mb-5">서비스 이용을 위해 아래 동의가 필요합니다.</p>
 
-            <label className="flex items-start gap-2.5 cursor-pointer mb-6">
+            <label className="flex items-start gap-2.5 cursor-pointer mb-2">
               <input
                 type="checkbox"
                 checked={privacyAgreed}
@@ -310,9 +311,14 @@ export default function LoginPage() {
                   개인정보 처리방침
                 </Link>
                 에 동의하며, AI 학습 도우미 이용을 위한 개인정보(이름, 이메일, 프로필 사진) 제공에
-                동의합니다.
+                동의합니다. 아래 내용을 확인했습니다.
               </span>
             </label>
+            <ul className="mb-6 pl-9 pr-1 space-y-1 text-xs text-gray-500 leading-relaxed list-disc">
+              {PRIVACY_NOTICE_LINES.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
 
             <div className="flex gap-3">
               <button
