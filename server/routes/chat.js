@@ -12,7 +12,7 @@ import { applyAttachmentPolicy } from '../utils/attachmentPolicy.js';
 import { summarizeMessages } from '../utils/summarizer.js';
 import { sampleLargeTextFiles, buildSamplingNotice } from '../utils/largeFileSampler.js';
 import { isCodeExecutionEnabled } from '../utils/codeExecutionGate.js';
-import { checkModelAccess } from '../utils/modelAccess.js';
+import { checkModelAccess, resolveRetiredModel } from '../utils/modelAccess.js';
 
 // 프로바이더 모듈 임포트
 import * as claude from '../providers/claude.js';
@@ -63,11 +63,12 @@ router.post(
       conversationId,
       message,
       provider = 'claude',
-      model,
+      model: requestedModel,
       files,
       web_search = false,
       code_execution = false,
     } = req.body;
+    const model = resolveRetiredModel(requestedModel);
     const userId = req.user.id;
 
     try {

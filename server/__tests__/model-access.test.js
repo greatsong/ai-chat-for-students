@@ -10,6 +10,8 @@ import {
   canUsePremiumModels,
   getRestrictedModelsForUser,
   checkModelAccess,
+  resolveRetiredModel,
+  RETIRED_MODEL_SUCCESSORS,
   DEFAULT_STUDENT_RESTRICTED_MODELS,
 } from '../utils/modelAccess.js';
 
@@ -74,5 +76,27 @@ describe('checkModelAccess', () => {
   });
   it('기본 제한 목록에 Opus 5가 포함된다', () => {
     expect(DEFAULT_STUDENT_RESTRICTED_MODELS).toContain('claude-opus-5-6');
+  });
+});
+
+describe('resolveRetiredModel', () => {
+  it('옛 화면이 보낸 모델 이름을 후속 모델로 바꾼다', () => {
+    expect(resolveRetiredModel('claude-sonnet-5-5')).toBe('claude-sonnet-5-6');
+    expect(resolveRetiredModel('gemini-3.8-flash')).toBe('gemini-helium');
+  });
+  it('현재 모델과 빈 값은 그대로 둔다', () => {
+    for (const id of ['claude-sonnet-5-6', 'gpt-6.1-terra', 'constructor', null, undefined]) {
+      expect(resolveRetiredModel(id)).toBe(id);
+    }
+  });
+  it('후속 모델이 다시 교체 대상이 되지 않는다', () => {
+    for (const to of Object.values(RETIRED_MODEL_SUCCESSORS)) {
+      expect(resolveRetiredModel(to)).toBe(to);
+    }
+  });
+  it('옛 이름으로 보내도 후속 모델의 학생 잠금이 적용된다', () => {
+    const model = resolveRetiredModel('claude-opus-5-5');
+    expect(checkModelAccess(model, student, restricted).allowed).toBe(false);
+    expect(checkModelAccess(model, teacher, restricted).allowed).toBe(true);
   });
 });
