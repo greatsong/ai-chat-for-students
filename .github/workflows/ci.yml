@@ -78,6 +78,10 @@ jobs:
       - name: Test server
         run: npm run test:server -- --passWithNoTests
 
+      # Railway는 server/package-lock.json대로 설치한다. 운영과 같은 버전으로 한 번 더 시험한다.
+      - name: Test server with production lockfile
+        run: npm run lock:server -- --test
+
   security:
     name: Security Audit
     runs-on: ubuntu-latest

@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased] - 2026-12-22 — 배포 방식 개선
+
+- **명령 하나로 배포(`npm run deploy`).** 화면 빌드·검사 → 서버 배포·확인 → 화면 전환·확인 순서로 진행하고, 실패하면 멈춘다. 평일 08:10~16:30에는 `--now` 없이 시작하지 않는다
+- **서버 잠금 파일 추가(`server/package-lock.json`).** Railway가 배포할 때마다 최신 버전을 받던 문제를 없앴다. `ip-address` 임시 고정을 풀었고, CI가 같은 버전으로 서버 시험을 한 번 더 한다. 서버 의존성의 알려진 취약점(`ws`, `semver`)도 해소된다
+- **`/api/health`에 `deployment` 추가.** 방금 올린 서버가 응답하는지 배포 명령이 확인한다
+- **Vercel 정리.** 운영 프로젝트 `danggok-ai`에 `VITE_GOOGLE_CLIENT_ID`를 저장했다. GitHub에 연결돼 있던 별도 프로젝트 `ai-chat-for-students`의 연결을 끊었다. 병합만으로는 운영 화면이 바뀌지 않는다
+
 ## [Unreleased] - 2026-12-22 — Claude 5.6 · GPT-6.2 Sol · Gemini 4 세대
 
 - **Claude Sonnet 5.5 → `claude-sonnet-5-6`, Opus 5.5 → `claude-opus-5-6`.** 가격($2/$10, $4/$20)과 컨텍스트(1M)는 같다. 두 모델 모두 생각을 끌 수 없어 기존과 같은 `effort: 'low'`와 서버측 거절 폴백을 사용한다. Opus 5.6은 30일 데이터 보관이 필수라 무보관(ZDR) 계약 조직에서는 400이 난다. Claude 실측은 로컬 키가 없어 하지 못했다
