@@ -32,5 +32,8 @@
   "devDependencies": {
     "nodemon": "^3",
     "vitest": "^3"
+  },
+  "overrides": {
+    "ip-address": "10.7.7"
   }
 }
