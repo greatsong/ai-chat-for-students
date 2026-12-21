@@ -4,6 +4,7 @@
 
 - **명령 하나로 배포(`npm run deploy`).** 화면 빌드·검사 → 서버 배포·확인 → 화면 전환·확인 순서로 진행하고, 실패하면 멈춘다. 평일 08:10~16:30에는 `--now` 없이 시작하지 않는다
 - **서버 잠금 파일 추가(`server/package-lock.json`).** Railway가 배포할 때마다 최신 버전을 받던 문제를 없앴다. `ip-address` 임시 고정을 풀었고, CI가 같은 버전으로 서버 시험을 한 번 더 한다. 서버 의존성의 알려진 취약점(`ws`, `semver`)도 해소된다
+- **`railway.json`을 서비스 설정으로 이전.** 2027-01-01부터 이 파일이 읽히지 않는다. 빌드는 Railpack으로 바꾸고, 새 서버가 `/api/health`에 응답할 때만 교체되도록 상태 검사를 켰다
 - **`/api/health`에 `deployment` 추가.** 방금 올린 서버가 응답하는지 배포 명령이 확인한다
 - **Vercel 정리.** 운영 프로젝트 `danggok-ai`에 `VITE_GOOGLE_CLIENT_ID`를 저장했다. GitHub에 연결돼 있던 별도 프로젝트 `ai-chat-for-students`의 연결을 끊었다. 병합만으로는 운영 화면이 바뀌지 않는다
 

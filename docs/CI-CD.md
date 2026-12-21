@@ -103,6 +103,12 @@ npm run deploy              # 배포
 | 프로젝트 | `danggok-ai`                  | `danggok-ai` / 서비스 `talented-compassion`           |
 | URL      | https://danggok-ai.vercel.app | https://talented-compassion-production.up.railway.app |
 
+Railway 설정은 저장소가 아니라 서비스 설정에 있습니다. `railway.json`은 2027-01-01부터 읽히지 않아 없앴습니다.
+
+- 빌드: Railpack(`server/package-lock.json`대로 `npm ci`, Node 22는 `server/package.json`의 `engines`)
+- 시작 명령: `node index.js`, 비정상 종료 때 다시 시작
+- 상태 검사: `/api/health`가 120초 안에 응답해야 새 서버로 교체. 응답하지 않으면 이전 서버가 계속 동작
+
 ### 되돌리기
 
 배포가 끝나면 되돌리는 명령이 함께 나옵니다.
