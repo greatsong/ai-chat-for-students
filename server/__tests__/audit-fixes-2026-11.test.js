@@ -65,7 +65,7 @@ describe('Gemini 모델 활성화 마이그레이션 (1회성)', () => {
     const second = await boot();
     const row = await second.execute("SELECT value FROM settings WHERE key = 'enabled_models'");
     const models = JSON.parse(row.rows[0].value);
-    expect(models.gemini).toEqual(['gemini-4-argon']);
+    expect(models.gemini).toEqual(['gemini-4-carbon']);
     second.close();
   });
 });

@@ -15,7 +15,7 @@ const SUMMARY_MODELS = {
   claude: 'claude-haiku-4-5-20251001',
   // gpt-4o-mini는 2027-01-14 종료 예정이라 카탈로그의 저비용 모델로 바꾼다
   openai: 'gpt-6-luna',
-  gemini: 'gemini-3.8-flash',
+  gemini: 'gemini-helium',
   solar: 'solar-pro4',
 };
 

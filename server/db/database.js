@@ -192,10 +192,10 @@ export async function initDatabase() {
   const defaultSettings = {
     enabled_providers: ['claude', 'gemini', 'openai', 'solar'],
     enabled_models: {
-      // claude-opus-5-5는 학생 기본 노출에서 제외(카탈로그엔 있어 교사 웹에서 재추가 가능). 비용·속도 대비 Sonnet으로 충분.
-      claude: ['claude-sonnet-5-5'],
-      gemini: ['gemini-3.8-flash', 'gemini-4-argon', 'gemini-3.1-pro-preview'],
-      openai: ['gpt-6.1-sol', 'gpt-6.1-terra', 'gpt-6-luna'],
+      // claude-opus-5-6은 학생 기본 노출에서 제외(카탈로그엔 있어 교사 웹에서 재추가 가능). 비용·속도 대비 Sonnet으로 충분.
+      claude: ['claude-sonnet-5-6'],
+      gemini: ['gemini-helium', 'gemini-4-carbon', 'gemini-4-neon'],
+      openai: ['gpt-6.2-sol', 'gpt-6.1-terra', 'gpt-6-luna'],
       solar: ['solar-pro4', 'solar-mini4'],
     },
     image_generation_enabled: false,
@@ -212,7 +212,7 @@ export async function initDatabase() {
     code_execution_max_role: 'teacher',
     // 학생 제한 모델 — enabled_models에 켜져 있어도 학생에게는 차단(교사·관리자·premium_models 예외 학생만 사용).
     // 상황에 따라 전체 학생에게 열려면 설정 페이지에서 잠금 해제.
-    student_restricted_models: ['claude-opus-5-5', 'gemini-4-argon'],
+    student_restricted_models: ['claude-opus-5-6', 'gemini-4-carbon', 'gemini-4-neon'],
   };
 
   for (const [key, value] of Object.entries(defaultSettings)) {
@@ -616,6 +616,74 @@ export async function initDatabase() {
     }
   } catch (e) {
     console.warn('Gemini 4 Argon 추가 마이그레이션 스킵:', e.message);
+  }
+
+  // 마이그레이션 (2026-12): 세 프로바이더 모델을 후속 모델로 교체.
+  //   claude-sonnet-5-5 → 5.6, claude-opus-5-5 → 5.6 (가격 같음: $2/$10, $4/$20)
+  //   gpt-6.1-sol → gpt-6.2-sol (가격 같음: $2/$10)
+  //   gemini-3.8-flash → gemini-helium ($1.50/$7.50. 3.8 Flash도 2027-01-01부터 같은 값)
+  //   gemini-4-argon → gemini-4-carbon (2026-12-15부터 Google이 Carbon으로 자동 라우팅, $4/$20)
+  //   gemini-3.1-pro-preview → gemini-4-neon ($2/$12 → $3/$15)
+  // 반드시 위 마이그레이션들보다 뒤에 둔다. 앞 단계가 새 DB에 구형을 넣어도 여기서 후속 모델로 정리된다.
+  // 같은 자리에서 바꿔 교사가 정한 순서를 유지하고, 학생 잠금 목록도 함께 바꾼다.
+  // 두 설정을 한 트랜잭션으로 저장해, 잠금 없이 후속 모델만 켜진 상태가 생기지 않게 한다.
+  // Neon은 3.1 Pro보다 비싸므로 교체되는 그 한 번만 학생 잠금에 더한다(이후 교사가 풀면 유지).
+  const successorSwaps = [
+    { provider: 'claude', from: 'claude-sonnet-5-5', to: 'claude-sonnet-5-6' },
+    { provider: 'claude', from: 'claude-opus-5-5', to: 'claude-opus-5-6' },
+    { provider: 'openai', from: 'gpt-6.1-sol', to: 'gpt-6.2-sol' },
+    { provider: 'gemini', from: 'gemini-3.8-flash', to: 'gemini-helium' },
+    { provider: 'gemini', from: 'gemini-4-argon', to: 'gemini-4-carbon' },
+    { provider: 'gemini', from: 'gemini-3.1-pro-preview', to: 'gemini-4-neon' },
+  ];
+  try {
+    const result = await client.execute(
+      "SELECT key, value FROM settings WHERE key IN ('enabled_models', 'student_restricted_models')",
+    );
+    const before = Object.fromEntries(result.rows.map((r) => [r.key, JSON.parse(r.value)]));
+    const swapList = (list, { from, to }) =>
+      list.includes(to)
+        ? list.filter((id) => id !== from)
+        : list.map((id) => (id === from ? to : id));
+
+    const updates = [];
+    const enabled = before.enabled_models;
+    let neonSwapped = false;
+    if (enabled && typeof enabled === 'object') {
+      const next = { ...enabled };
+      for (const swap of successorSwaps) {
+        const list = next[swap.provider];
+        if (!Array.isArray(list) || !list.includes(swap.from)) continue;
+        next[swap.provider] = swapList(list, swap);
+        if (swap.to === 'gemini-4-neon') neonSwapped = true;
+      }
+      updates.push(['enabled_models', enabled, next]);
+    }
+    const restricted = before.student_restricted_models;
+    if (Array.isArray(restricted)) {
+      let next = restricted;
+      for (const swap of successorSwaps) {
+        if (next.includes(swap.from)) next = swapList(next, swap);
+      }
+      if (neonSwapped && !next.includes('gemini-4-neon')) next = [...next, 'gemini-4-neon'];
+      updates.push(['student_restricted_models', restricted, next]);
+    }
+
+    const changed = updates.filter(([, a, b]) => JSON.stringify(a) !== JSON.stringify(b));
+    if (changed.length > 0) {
+      await client.batch(
+        changed.map(([key, , next]) => ({
+          sql: 'UPDATE settings SET value = ? WHERE key = ?',
+          args: [JSON.stringify(next), key],
+        })),
+        'write',
+      );
+      console.log(
+        `마이그레이션: 2026-12 후속 모델 교체 완료 (${changed.map(([key]) => key).join(', ')})`,
+      );
+    }
+  } catch (e) {
+    console.warn('2026-12 후속 모델 교체 마이그레이션 스킵:', e.message);
   }
 
   console.log('Turso 데이터베이스 초기화 완료');

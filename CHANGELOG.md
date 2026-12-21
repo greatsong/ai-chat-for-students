@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased] - 2026-12-22 — Claude 5.6 · GPT-6.2 Sol · Gemini 4 세대
+
+- **Claude Sonnet 5.5 → `claude-sonnet-5-6`, Opus 5.5 → `claude-opus-5-6`.** 가격($2/$10, $4/$20)과 컨텍스트(1M)는 같다. 두 모델 모두 생각을 끌 수 없어 기존과 같은 `effort: 'low'`와 서버측 거절 폴백을 사용한다. Opus 5.6은 30일 데이터 보관이 필수라 무보관(ZDR) 계약 조직에서는 400이 난다. Claude 실측은 로컬 키가 없어 하지 못했다
+- **GPT-6.1 Sol → `gpt-6.2-sol`.** 가격은 같다($2/$10). `reasoning_effort`는 `none`을 지원하지 않아 `low`를 유지한다. Terra(`gpt-6.1-terra`)와 Luna(`gpt-6-luna`)는 지금도 최신이라 그대로 둔다
+- **Gemini 3.8 Flash → `gemini-helium`.** $1.50/$7.50. 3.8 Flash는 12월 31일까지 $0.75/$3.75이고 2027-01-01부터 Helium과 같은 값이다
+- **Gemini 4 Argon → `gemini-4-carbon`.** Google이 12월 15일부터 Argon 요청을 Carbon으로 자동 라우팅한다. $4/$20
+- **Gemini 3.1 Pro(preview) → `gemini-4-neon`.** $2/$12에서 $3/$15로 오른다. 교체할 때 한 번만 학생 잠금에 더한다
+- **Gemini 생각 단계 지정.** 새 모델은 기본값이 high(Carbon은 medium)라 첫 글자가 늦다. Helium은 `medium`(3.8 Flash의 기본값과 같음), Carbon과 Neon은 `low`를 보낸다
+- **실측(2026-12-22, 삼차방정식 풀이, 스트리밍, 2회씩, Gemini는 Vertex AI).** 첫 글자까지 GPT-6.1 Sol 13.7·2.9초 → 6.2 Sol 0.9·1.0초, 3.8 Flash 9.2·8.4초 → Helium 5.8·5.2초, Carbon 2.2·2.3초, Neon 10.3·16.8초. 전체 응답은 모두 25초 안쪽이다
+- **DB 마이그레이션.** `enabled_models`와 `student_restricted_models`를 한 트랜잭션으로 바꿔 교사가 정한 순서와 학생 잠금을 유지한다. 구형이 없으면 변경하지 않는다(멱등)
+- **배포 순서.** 서버(Railway)를 먼저 배포한다. 화면이 먼저 나가면 서버가 새 모델을 허용하지 않아 채팅이 거부된다. 배포 때 열려 있던 화면은 새로고침해야 새 모델이 보인다
+- 이미지 생성 모델(`gemini-nano-banana-2.1`, `gpt-image-2.5-flare`)과 대화 요약용 Claude Haiku 4.5는 바꾸지 않았다
+
 ## [Unreleased] - 2026-11-10 — 시스템 점검 오류 수정 · 음성 기능 제거
 
 - **일일 한도를 한국 시간 자정 기준으로.** 사용량 날짜를 UTC로 계산해 한국 시간 오전 9시에 한도가 풀리고 1교시 사용량이 전날로 집계됐다. `server/utils/date.js`의 `kstDate`를 채팅·이미지·관리자 사용량 화면에 적용했다

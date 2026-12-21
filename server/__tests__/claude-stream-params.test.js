@@ -76,7 +76,7 @@ beforeEach(() => {
 });
 
 describe('claude streamChat 요청 파라미터', () => {
-  it.each(['claude-sonnet-5-5', 'claude-opus-5-5'])(
+  it.each(['claude-sonnet-5-6', 'claude-opus-5-6', 'claude-sonnet-5-5', 'claude-opus-5-5'])(
     '%s: thinking 끔 대신 effort low + 서버측 거절 폴백(beta)',
     async (model) => {
       const { call, error } = await run(model);
@@ -90,9 +90,9 @@ describe('claude streamChat 요청 파라미터', () => {
     },
   );
 
-  it('모델 미지정이면 기본 Sonnet 5.5 설정을 그대로 적용', async () => {
+  it('모델 미지정이면 기본 Sonnet 5.6 설정을 그대로 적용', async () => {
     const { call } = await run(undefined);
-    expect(call.params.model).toBe('claude-sonnet-5-5');
+    expect(call.params.model).toBe('claude-sonnet-5-6');
     expect(call.params.output_config).toEqual({ effort: 'low' });
     expect(call.params.thinking).toBeUndefined();
   });
@@ -115,7 +115,7 @@ describe('claude streamChat 요청 파라미터', () => {
       stop_reason: 'refusal',
       stop_details: { type: 'refusal', category: 'bio' },
     };
-    const { result } = await run('claude-sonnet-5-5');
+    const { result } = await run('claude-sonnet-5-6');
     expect(result.fullContent.startsWith('부분 응답\n\n')).toBe(true);
     expect(result.fullContent).toContain('안전 정책');
   });
@@ -123,7 +123,7 @@ describe('claude streamChat 요청 파라미터', () => {
   it('출력 전에 거절되면 안내 문구만 남는다', async () => {
     state.texts = [];
     state.message = { ...state.message, stop_reason: 'refusal', content: [] };
-    const { result } = await run('claude-opus-5-5');
+    const { result } = await run('claude-opus-5-6');
     expect(result.fullContent.startsWith('이 질문에는 안전 정책')).toBe(true);
   });
 });

@@ -5,12 +5,23 @@ let cachedKey = null;
 let anthropic = null;
 
 // thinking을 끌 수 없는 모델 — effort 'low'로 생각을 짧게 제한한다 (streamChat 참고)
-const LOW_EFFORT_MODELS = new Set(['claude-sonnet-5-5', 'claude-opus-5-5']);
+const LOW_EFFORT_MODELS = new Set([
+  'claude-sonnet-5-6',
+  'claude-opus-5-6',
+  'claude-sonnet-5-5',
+  'claude-opus-5-5',
+]);
 
 // 안전 분류기(cyber·bio 등)가 요청을 거절하면 응답이 비거나 중간에 끊기는 모델.
 // 서버측 폴백(beta, fallbacks: 'default')을 켜면 Anthropic이 거절 유형별 권장 모델로
-// 같은 요청을 다시 실행한다. Sonnet 5.5는 cyber·frontier_llm 거절만 Sonnet 5로 재시도한다.
-const REFUSAL_FALLBACK_MODELS = new Set(['claude-sonnet-5-5', 'claude-opus-5-5']);
+// 같은 요청을 다시 실행한다. Sonnet 5.6은 bio·cryptanalysis 거절을 Sonnet 5.5로 재시도하고,
+// general_harms·reasoning_extraction 거절은 재시도하지 않는다.
+const REFUSAL_FALLBACK_MODELS = new Set([
+  'claude-sonnet-5-6',
+  'claude-opus-5-6',
+  'claude-sonnet-5-5',
+  'claude-opus-5-5',
+]);
 
 const REFUSAL_NOTICE =
   '이 질문에는 안전 정책에 따라 답변할 수 없습니다. 표현을 바꿔 다시 질문해 주세요.';
@@ -265,7 +276,7 @@ export async function streamChat({
     console.log('[claude.streamChat] 메시지 구조:', JSON.stringify(debugMessages));
 
     const streamParams = {
-      model: model || 'claude-sonnet-5-5',
+      model: model || 'claude-sonnet-5-6',
       max_tokens: 16384,
       messages: withCacheBreakpoint(messages),
     };
@@ -276,7 +287,8 @@ export async function streamChat({
     // 보장하기 위해 thinking을 명시적으로 끈다.
     // 주의: Opus 5는 disabled + effort xhigh/max 조합이 400 에러 —
     // effort를 별도 지정하지 않으므로(기본 high) 현재 조합은 유효하다.
-    // Sonnet 5.5·Opus 5.5는 disabled를 보내면 400이다. effort 'low'로 생각을 짧게 제한한다.
+    // Sonnet 5.5·Opus 5.5와 후속 5.6은 disabled를 보내면 400이다. effort 'low'로 생각을 짧게 제한한다.
+    //   (Sonnet 5.6은 between_tools도 400이라 effort가 유일한 조절 수단이다)
     //   Opus 5.5 실측(2026-09-23): 첫 토큰 2~3초, 전체 응답은 Opus 5 disabled보다 짧았다.
     //   Sonnet 5.5 실측(2026-09-30, 3차 방정식 풀이): low 첫 토큰 0.7초·전체 9.1초,
     //   생각을 끄는 between_tools는 0.9초·11.1초, 기본 high는 5.5초·14.4초.

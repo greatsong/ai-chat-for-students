@@ -5,15 +5,17 @@ import { withRetry } from '../utils/retry.js';
 let cachedKey = null;
 let client = null;
 
-// GPT-6.1 Sol·GPT-5.6 계열은 추론(reasoning) 모델이라 기본값(medium)이면 첫 토큰까지 지연이 커
+// GPT-6 계열·GPT-5.6 계열은 추론(reasoning) 모델이라 기본값(medium)이면 첫 토큰까지 지연이 커
 // Vercel 프록시 120초 한도를 넘길 수 있다(과거 gpt-5.5-pro 미노출 사유와 동일).
 // 실시간 학생 채팅용으로 추론을 끄거나 최소화해 응답이 빨리 시작되도록 강제한다.
-//   6.1 Sol = 'low' — 'none'·'minimal'을 지원하지 않아(보내면 400) 최소값인 low를 쓴다
+//   6.2 Sol = 'low' — 'none'을 지원하지 않아(보내면 400) 최소값인 low를 쓴다
+//   6.1 Sol = 'low' — 같은 이유. 2026-12 카탈로그 은퇴, 기존 대화 호환용으로 유지
 //   5.6 Sol = 'none' (추론 완전 off) — 2026-09 카탈로그 은퇴, 기존 대화 호환용으로 유지
 //   Terra/Luna = 'low' (최소 추론) — 속도 우선, 품질 소폭 유지
 //   6.1 Terra·6 Luna도 'low' ('minimal'은 400). 5.6 Terra·Luna는 2026-11 카탈로그 은퇴, 기존 대화 호환용
 // Chat Completions는 reasoning_effort, Responses API는 reasoning:{effort} 로 전달한다.
 const OPENAI_REASONING_EFFORT = {
+  'gpt-6.2-sol': 'low',
   'gpt-6.1-sol': 'low',
   'gpt-5.6-sol': 'none',
   'gpt-6.1-terra': 'low',
@@ -162,7 +164,7 @@ async function streamWithCodeInterpreter({
     const input = convertToResponsesInput(messages);
 
     const createParams = {
-      model: model || 'gpt-6.1-sol',
+      model: model || 'gpt-6.2-sol',
       input,
       max_output_tokens: 16384,
       stream: true,
@@ -259,7 +261,7 @@ export async function streamChat({
     allMessages.push(...messages);
 
     const createParams = {
-      model: model || 'gpt-6.1-sol',
+      model: model || 'gpt-6.2-sol',
       messages: allMessages,
       max_completion_tokens: 16384,
       stream: true,

@@ -62,7 +62,7 @@ router.post('/generate', authenticate, validate(imageGenerateSchema), async (req
     if (!convId) {
       convId = crypto.randomUUID();
       const title = `🎨 ${prompt}`.slice(0, 50);
-      const defaultModels = { openai: 'gpt-6.1-sol', gemini: 'gemini-3.8-flash' };
+      const defaultModels = { openai: 'gpt-6.2-sol', gemini: 'gemini-helium' };
       await run(
         'INSERT INTO conversations (id, user_id, title, provider, model, owner_role, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         [
@@ -70,7 +70,7 @@ router.post('/generate', authenticate, validate(imageGenerateSchema), async (req
           userId,
           title,
           provider,
-          defaultModels[provider] || 'gpt-6.1-sol',
+          defaultModels[provider] || 'gpt-6.2-sol',
           req.user.role,
           now,
           now,
