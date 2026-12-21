@@ -131,7 +131,7 @@ router.post(
         const title = (message || '').slice(0, 50) || '새 대화';
         await run(
           'INSERT INTO conversations (id, user_id, title, provider, model, owner_role, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-          [convId, userId, title, provider, model || 'claude-sonnet-5-5', req.user.role, now, now],
+          [convId, userId, title, provider, model || 'claude-sonnet-5-6', req.user.role, now, now],
         );
       } else {
         // 대화 소유권 확인

@@ -18,18 +18,21 @@
 const CONTEXT_LIMITS = {
   claude: {
     default: 1_000_000, // 2026-03 GA: 모든 4.6 모델 1M
-    'claude-sonnet-5-5': 1_000_000, // 2026-09 출시: Sonnet 5 후속, 1M 기본
+    'claude-sonnet-5-6': 1_000_000, // 2026-12 출시: Sonnet 5.5 후속, 1M 기본
+    'claude-sonnet-5-5': 1_000_000, // legacy: 과거 로그 호환용 유지 (2026-12 카탈로그 은퇴)
     'claude-sonnet-5': 1_000_000, // legacy: 과거 로그 호환용 유지 (2026-09 카탈로그 은퇴)
     'claude-sonnet-4-6': 1_000_000, // legacy: 과거 로그 호환용 유지 (2026-09 카탈로그 은퇴)
     'claude-haiku-4-5-20251001': 200_000,
-    'claude-opus-5-5': 1_000_000, // 2026-09 출시: Opus 5 후속, 1M 기본
+    'claude-opus-5-6': 1_000_000, // 2026-12 출시: Opus 5.5 후속, 1M 기본
+    'claude-opus-5-5': 1_000_000, // legacy: 과거 로그 호환용 유지 (2026-12 카탈로그 은퇴)
     'claude-opus-5': 1_000_000, // legacy: 과거 로그 호환용 유지 (2026-09 카탈로그 은퇴)
     'claude-opus-4-8': 1_000_000, // legacy: 과거 로그 호환용 유지
     'claude-opus-4-7': 1_000_000,
   },
   openai: {
     default: 128_000,
-    'gpt-6.1-sol': 1_050_000, // GPT-6.1 Sol: 1.05M (2026-09-29 출시)
+    'gpt-6.2-sol': 1_050_000, // GPT-6.2 Sol: 1.05M (2026-11-17 출시)
+    'gpt-6.1-sol': 1_050_000, // legacy: 과거 로그 호환용 유지 (2026-12 카탈로그 은퇴)
     'gpt-5.6-sol': 1_050_000, // legacy: 과거 로그 호환용 유지 (2026-09 카탈로그 은퇴)
     'gpt-6.1-terra': 1_050_000, // GPT-6.1 Terra: 1.05M (2026-10-14 출시)
     'gpt-6-luna': 1_050_000, // GPT-6 Luna: 1.05M (2026-09-15 출시)
@@ -45,8 +48,11 @@ const CONTEXT_LIMITS = {
   },
   gemini: {
     default: 1_000_000,
-    'gemini-4-argon': 1_000_000, // Gemini 4 Argon: 1M (2026-10-13 GA)
-    'gemini-3.8-flash': 1_000_000, // Gemini 3.8 Flash: 1M (2026-09-02 GA)
+    'gemini-helium': 1_000_000, // Gemini Helium: 1M (2026-12-18 GA)
+    'gemini-4-carbon': 1_000_000, // Gemini Carbon: 1M (2026-11-10 GA)
+    'gemini-4-neon': 1_000_000, // Gemini Neon: 1M (2026-11-18 GA)
+    'gemini-4-argon': 1_000_000, // legacy: 2026-12-15부터 Carbon으로 자동 라우팅
+    'gemini-3.8-flash': 1_000_000, // legacy: 과거 로그 호환용 유지 (2026-12 카탈로그 은퇴)
     'gemini-3.7-flash': 1_000_000, // legacy: 2026-10-08부터 3.8 Flash로 자동 라우팅
     'gemini-3.6-flash': 1_000_000, // Gemini 3.6 Flash: 1M (2026-07 GA)
     'gemini-3.5-flash': 1_000_000, // Gemini 3.5 Flash: 1M (2026-05 GA)
