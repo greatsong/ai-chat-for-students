@@ -12,7 +12,8 @@ import { applyAttachmentPolicy } from '../utils/attachmentPolicy.js';
 import { summarizeMessages } from '../utils/summarizer.js';
 import { sampleLargeTextFiles, buildSamplingNotice } from '../utils/largeFileSampler.js';
 import { isCodeExecutionEnabled } from '../utils/codeExecutionGate.js';
-import { checkModelAccess, resolveRetiredModel } from '../utils/modelAccess.js';
+import { checkModelAccess, resolveEffectiveModel } from '../utils/modelAccess.js';
+import { buildBaseSystemPrompt } from '../utils/safetyPrompt.js';
 
 // 프로바이더 모듈 임포트
 import * as claude from '../providers/claude.js';
@@ -63,12 +64,11 @@ router.post(
       conversationId,
       message,
       provider = 'claude',
-      model: requestedModel,
+      model,
       files,
       web_search = false,
       code_execution = false,
     } = req.body;
-    const model = resolveRetiredModel(requestedModel);
     const userId = req.user.id;
 
     try {
@@ -86,24 +86,30 @@ router.post(
         return res.status(400).json({ error: `${provider}는 지원되지 않는 AI 프로바이더입니다.` });
       }
 
-      // 2-1. 모델 허용목록 검증 (model이 지정된 경우)
-      if (model) {
-        const enabledModels = (await getSetting('enabled_models')) || {};
-        const allowedModels = enabledModels[provider];
-        if (
-          Array.isArray(allowedModels) &&
-          allowedModels.length > 0 &&
-          !allowedModels.includes(model)
-        ) {
-          return res.status(400).json({ error: `${model}은(는) 현재 허용되지 않은 모델입니다.` });
-        }
+      // 2-1. 실제로 쓸 모델을 서버가 먼저 정한다. 모델을 비운 요청도 아래 검사를 똑같이 거친다.
+      const effectiveModel = resolveEffectiveModel(provider, model);
+      if (!effectiveModel) {
+        return res.status(400).json({ error: '사용할 AI 모델을 정할 수 없습니다.' });
+      }
 
-        // 2-2. 학생 제한 모델 게이트 — 교사·관리자·개별 예외(premium_models) 학생만 통과
-        const restrictedModels = (await getSetting('student_restricted_models')) || [];
-        const access = checkModelAccess(model, req.user, restrictedModels);
-        if (!access.allowed) {
-          return res.status(403).json({ error: access.error });
-        }
+      // 2-2. 모델 허용목록 검증
+      const enabledModels = (await getSetting('enabled_models')) || {};
+      const allowedModels = enabledModels[provider];
+      if (
+        Array.isArray(allowedModels) &&
+        allowedModels.length > 0 &&
+        !allowedModels.includes(effectiveModel)
+      ) {
+        return res
+          .status(400)
+          .json({ error: `${effectiveModel}은(는) 현재 허용되지 않은 모델입니다.` });
+      }
+
+      // 2-3. 학생 제한 모델 게이트 — 교사·관리자·개별 예외(premium_models) 학생만 통과
+      const restrictedModels = (await getSetting('student_restricted_models')) || [];
+      const access = checkModelAccess(effectiveModel, req.user, restrictedModels);
+      if (!access.allowed) {
+        return res.status(403).json({ error: access.error });
       }
 
       // 3. 일일 사용량 확인 (atomic upsert로 race condition 방지). 날짜는 한국 시간 기준
@@ -132,7 +138,7 @@ router.post(
         const title = (message || '').slice(0, 50) || '새 대화';
         await run(
           'INSERT INTO conversations (id, user_id, title, provider, model, owner_role, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-          [convId, userId, title, provider, model || 'claude-sonnet-5-6', req.user.role, now, now],
+          [convId, userId, title, provider, effectiveModel, req.user.role, now, now],
         );
       } else {
         // 대화 소유권 확인
@@ -204,7 +210,7 @@ router.post(
       const policyHistory = attachmentResult.history;
 
       // 토큰 기반 히스토리 트리밍 — 학생은 고정 상한(기본 60,000), 교사·관리자는 모델 한도
-      const selectedModel = model || providerModule.buildMessages.defaultModel;
+      const selectedModel = effectiveModel;
       const isStudent = req.user.role === 'student';
       const studentBudget = isStudent
         ? Number(await getSetting('student_input_budget')) || 60000
@@ -263,11 +269,14 @@ router.post(
       }
 
       // 9. 프로바이더별 메시지 빌드 및 스트리밍 처리
-      // 교사/관리자는 시스템 프롬프트 없이 자유롭게 사용
-      let systemPrompt =
-        req.user.role === 'teacher' || req.user.role === 'admin' || req.user.chat_mode === 'project'
+      // 교사/관리자는 시스템 프롬프트 없이 자유롭게 사용.
+      // 학생은 관리자 지시문(프로젝트 모드면 빼고) 뒤에 고정 안전 문단을 늘 붙인다.
+      const isStaff = req.user.role === 'teacher' || req.user.role === 'admin';
+      const adminPrompt =
+        isStaff || req.user.chat_mode === 'project'
           ? ''
           : (await getSetting('system_prompt')) || '';
+      let systemPrompt = buildBaseSystemPrompt(req.user, adminPrompt);
 
       // 대화 요약이 있으면 시스템 프롬프트에 삽입
       if (conversationSummary) {
@@ -365,7 +374,7 @@ router.post(
           providerModule.streamChat({
             messages: providerMessages,
             systemPrompt,
-            model,
+            model: effectiveModel,
             options,
             signal: abortController.signal,
             onText: (text) => {

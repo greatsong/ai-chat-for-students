@@ -23,8 +23,9 @@ const REFUSAL_FALLBACK_MODELS = new Set([
   'claude-opus-5-5',
 ]);
 
-const REFUSAL_NOTICE =
-  '이 질문에는 안전 정책에 따라 답변할 수 없습니다. 표현을 바꿔 다시 질문해 주세요.';
+// 위기 상황에서 거절된 학생에게도 맞도록 사람에게 잇는 안내를 먼저 둔다.
+export const REFUSAL_NOTICE =
+  '이 질문에는 안전 정책에 따라 답변할 수 없습니다. 힘든 일이 있거나 도움이 필요하면 담임 선생님이나 학교 상담실(Wee 클래스)에 꼭 이야기해 주세요. 공부와 관련된 질문이라면 표현을 바꿔 다시 물어봐도 됩니다.';
 
 async function getClient() {
   const key = await getApiKey('anthropic');

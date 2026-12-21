@@ -694,8 +694,9 @@ export default function SettingsPage() {
         <section className="bg-white rounded-xl border border-gray-200 p-5">
           <h2 className="text-base font-semibold text-gray-800 mb-1">시스템 프롬프트</h2>
           <p className="text-xs text-gray-400 mb-4">
-            학생들의 모든 AI 대화에 적용될 시스템 프롬프트입니다. 비어있으면 기본 프롬프트가
-            사용됩니다.
+            학생들의 AI 대화에 적용될 시스템 프롬프트입니다(프로젝트 모드 학생은 빼고). 비어 있으면
+            이 프롬프트 없이 보냅니다. 위기 상황에서 담임 선생님, 상담실, 109, 1388로 잇는 학생 안전
+            문단은 이 칸과 상관없이 모든 학생 대화에 늘 붙습니다.
           </p>
           <textarea
             value={systemPrompt}

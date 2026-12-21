@@ -4,9 +4,11 @@
  * chat.js의 모델 검증 알고리즘을 순수 함수로 추출하여 단위 테스트합니다.
  * - 허용목록에 있는 모델만 통과
  * - 허용목록이 비어있거나 미설정이면 모든 모델 통과
- * - model이 null/undefined면 통과 (provider 기본 모델 사용)
+ * - model이 null/undefined/빈 문자열이면 서버가 먼저 프로바이더 기본 모델로 정한 뒤 검사
+ *   (2026-12-17 윤리 점검: 빈 모델로 허용목록과 학생 제한을 건너뛰던 빈틈을 막음)
  */
 import { describe, it, expect } from 'vitest';
+import { resolveEffectiveModel } from '../utils/modelAccess.js';
 
 /**
  * chat.js POST /api/chat 핸들러의 모델 검증 로직을 추출한 순수 함수
@@ -16,11 +18,16 @@ import { describe, it, expect } from 'vitest';
  * @returns {{ allowed: boolean, error?: string }}
  */
 function validateModel(model, provider, enabledModels) {
-  if (!model) return { allowed: true };
+  const effectiveModel = resolveEffectiveModel(provider, model);
+  if (!effectiveModel) return { allowed: false, error: '사용할 AI 모델을 정할 수 없습니다.' };
 
   const allowedModels = enabledModels?.[provider];
-  if (Array.isArray(allowedModels) && allowedModels.length > 0 && !allowedModels.includes(model)) {
-    return { allowed: false, error: `${model}은(는) 현재 허용되지 않은 모델입니다.` };
+  if (
+    Array.isArray(allowedModels) &&
+    allowedModels.length > 0 &&
+    !allowedModels.includes(effectiveModel)
+  ) {
+    return { allowed: false, error: `${effectiveModel}은(는) 현재 허용되지 않은 모델입니다.` };
   }
   return { allowed: true };
 }
@@ -63,20 +70,26 @@ describe('모델 허용목록 검증', () => {
     });
   });
 
-  describe('model이 null/undefined → 통과 (provider 기본 모델)', () => {
-    it('model이 null이면 통과', () => {
-      const result = validateModel(null, 'claude', enabledModels);
-      expect(result.allowed).toBe(true);
+  describe('model이 비면 → 프로바이더 기본 모델로 같은 검사', () => {
+    const current = {
+      claude: ['claude-sonnet-5-6'],
+      gemini: ['gemini-4-carbon'],
+    };
+
+    it('기본 모델이 허용목록에 있으면 통과', () => {
+      expect(validateModel(null, 'claude', current).allowed).toBe(true);
+      expect(validateModel(undefined, 'claude', current).allowed).toBe(true);
+      expect(validateModel('', 'claude', current).allowed).toBe(true);
     });
 
-    it('model이 undefined이면 통과', () => {
-      const result = validateModel(undefined, 'claude', enabledModels);
-      expect(result.allowed).toBe(true);
+    it('기본 모델이 허용목록에 없으면 빈 모델도 차단', () => {
+      const result = validateModel(undefined, 'gemini', current);
+      expect(result.allowed).toBe(false);
+      expect(result.error).toContain('gemini-helium');
     });
 
-    it('model이 빈 문자열이면 통과', () => {
-      const result = validateModel('', 'claude', enabledModels);
-      expect(result.allowed).toBe(true);
+    it('모르는 프로바이더에 빈 모델이면 차단', () => {
+      expect(validateModel('', 'unknown', current).allowed).toBe(false);
     });
   });
 
