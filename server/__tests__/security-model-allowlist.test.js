@@ -72,8 +72,8 @@ describe('모델 허용목록 검증', () => {
 
   describe('model이 비면 → 프로바이더 기본 모델로 같은 검사', () => {
     const current = {
-      claude: ['claude-sonnet-5-5'],
-      gemini: ['gemini-4-argon'],
+      claude: ['claude-sonnet-5-6'],
+      gemini: ['gemini-4-carbon'],
     };
 
     it('기본 모델이 허용목록에 있으면 통과', () => {
@@ -85,7 +85,7 @@ describe('모델 허용목록 검증', () => {
     it('기본 모델이 허용목록에 없으면 빈 모델도 차단', () => {
       const result = validateModel(undefined, 'gemini', current);
       expect(result.allowed).toBe(false);
-      expect(result.error).toContain('gemini-3.8-flash');
+      expect(result.error).toContain('gemini-helium');
     });
 
     it('모르는 프로바이더에 빈 모델이면 차단', () => {

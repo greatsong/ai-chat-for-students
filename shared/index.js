@@ -4,8 +4,8 @@ export const PROVIDERS = {
     name: 'Claude',
     company: 'Anthropic',
     models: [
-      { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', tier: 'standard' },
-      { id: 'claude-opus-5-5', name: 'Claude Opus 5.5', tier: 'advanced' },
+      { id: 'claude-sonnet-5-6', name: 'Claude Sonnet 5.6', tier: 'standard' },
+      { id: 'claude-opus-5-6', name: 'Claude Opus 5.6', tier: 'advanced' },
     ],
     features: { vision: true, webSearch: false, codeExecution: true, imageGeneration: false },
   },
@@ -13,9 +13,9 @@ export const PROVIDERS = {
     name: 'Gemini',
     company: 'Google',
     models: [
-      { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', tier: 'standard' },
-      { id: 'gemini-4-argon', name: 'Gemini 4 Argon', tier: 'advanced' },
-      { id: 'gemini-3.1-pro-preview', name: 'Gemini 3.1 Pro', tier: 'advanced' },
+      { id: 'gemini-helium', name: 'Gemini Helium', tier: 'standard' },
+      { id: 'gemini-4-carbon', name: 'Gemini Carbon', tier: 'advanced' },
+      { id: 'gemini-4-neon', name: 'Gemini Neon', tier: 'advanced' },
     ],
     features: { vision: true, webSearch: true, codeExecution: true, imageGeneration: true },
     imageModel: 'gemini-nano-banana-2.1',
@@ -24,7 +24,7 @@ export const PROVIDERS = {
     name: 'ChatGPT',
     company: 'OpenAI',
     models: [
-      { id: 'gpt-6.1-sol', name: 'GPT-6.1 Sol (고성능)', tier: 'advanced' },
+      { id: 'gpt-6.2-sol', name: 'GPT-6.2 Sol (고성능)', tier: 'advanced' },
       { id: 'gpt-6.1-terra', name: 'GPT-6.1 Terra (균형)', tier: 'standard' },
       { id: 'gpt-6-luna', name: 'GPT-6 Luna (빠름·저비용)', tier: 'standard' },
     ],

@@ -30,27 +30,20 @@ npm run dev
 
 ## 배포 방법
 
-### Vercel (프론트엔드)
+**GitHub에 병합해도 자동으로 배포되지 않는다.** 병합하고 자동 검사가 통과한 뒤, 최신 master에서 명령 하나로 배포한다.
 
 ```bash
-npx vercel --prod --force   # 강제 재배포 (캐시 무시)
+npm run deploy -- --check   # 준비 상태만 확인
+npm run deploy              # 서버와 화면 배포
 ```
 
-- 프로젝트명: `danggok-ai`
-- URL: https://danggok-ai.vercel.app
-- GitHub push 시 자동 배포되지만, 캐시로 인해 반영 안 될 수 있음 → `--force` 필수
-
-### Railway (백엔드)
-
-```bash
-cd server && railway up      # 반드시 server/ 디렉토리에서 실행!
-```
-
-- 프로젝트명: `talented-compassion`
-- URL: https://talented-compassion-production.up.railway.app
-- **주의**: 프로젝트 루트가 아닌 `server/` 디렉토리에서 `railway up` 실행해야 함
-- GitHub 자동 배포 아님 — 수동 `railway up` 필요
-- 서비스 링크 안 되어 있으면: `railway link --project talented-compassion` → `railway service talented-compassion`
+- 순서: 화면을 주소에 연결하지 않고 빌드·검사 → 서버(Railway) 배포·확인 → 화면(Vercel) 전환·확인
+- 수업 시간(평일 08:10~16:30)에는 멈춘다. 급하면 `-- --now`
+- `railway up`이나 `vercel --prod`를 따로 실행하지 않는다. 순서가 어긋나면 채팅이 막힐 수 있다
+- 서버 의존성을 바꾸면 `npm run lock:server`로 `server/package-lock.json`도 갱신해 함께 커밋한다
+- Railway 프로젝트 `danggok-ai` / 서비스 `talented-compassion`, Vercel 프로젝트 `danggok-ai`(https://danggok-ai.vercel.app)
+- `vercel.json`이 `/api/*`를 Railway 도메인으로 rewrite
+- 자세한 내용과 되돌리는 방법: [docs/CI-CD.md](docs/CI-CD.md)
 
 ## 코딩 컨벤션
 
@@ -69,7 +62,7 @@ cd server && railway up      # 반드시 server/ 디렉토리에서 실행!
 
 - **pre-commit**: Husky + lint-staged (커밋 시 자동 린트/포맷)
 - **GitHub Actions**: push/PR to master → Lint → Build → Test → Security Audit
-- **배포**: Vercel (자동) + Railway (수동)
+- **배포**: `npm run deploy` (Railway + Vercel, 수동)
 - 상세: [docs/CI-CD.md](docs/CI-CD.md)
 
 ### 주요 명령어

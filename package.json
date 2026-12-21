@@ -22,6 +22,8 @@
     "test:client": "npm run test --workspace=client",
     "test:server": "npm run test --workspace=server",
     "check-env": "node scripts/check-env.js",
+    "lock:server": "node scripts/lock-server.mjs",
+    "deploy": "node scripts/deploy.mjs",
     "precommit": "lint-staged",
     "prepare": "husky"
   },

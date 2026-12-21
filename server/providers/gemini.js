@@ -5,6 +5,18 @@ import { withRetry } from '../utils/retry.js';
 let cachedKey = null;
 let genAI = null;
 
+// Gemini 4 세대는 생각 단계 기본값이 high(Carbon은 medium)라 첫 글자가 늦다. 채팅용으로 낮춘다.
+// 실측(2026-12-22, Vertex AI, 삼차방정식 풀이, 2회씩) 첫 글자까지:
+//   Helium  기본 5.5·8.5초, medium 5.8·5.2초, low 4.2·3.7초 (3.8 Flash 기본 medium은 9.2·8.4초)
+//   Carbon  기본 11.5·14.6초, low 2.2·2.3초
+//   Neon    기본 15.4·13.6초, low 10.3·16.8초 — 속도 차이는 없으나 어려운 질문에서 길어지지 않게 low
+// Helium은 3.8 Flash와 같은 단계(medium)를 유지해도 더 빠르다. 목록에 없는 모델은 기본값을 쓴다.
+const GEMINI_THINKING_LEVEL = {
+  'gemini-helium': 'medium',
+  'gemini-4-carbon': 'low',
+  'gemini-4-neon': 'low',
+};
+
 async function getClient() {
   const key = await getApiKey('google');
   if (!genAI || key !== cachedKey) {
@@ -100,8 +112,13 @@ export async function streamChat({
     }
 
     const modelConfig = {
-      model: model || 'gemini-3.8-flash',
+      model: model || 'gemini-helium',
     };
+
+    const thinkingLevel = GEMINI_THINKING_LEVEL[modelConfig.model];
+    if (thinkingLevel) {
+      modelConfig.generationConfig = { thinkingConfig: { thinkingLevel } };
+    }
 
     if (systemPrompt) {
       modelConfig.systemInstruction = systemPrompt;

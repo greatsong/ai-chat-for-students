@@ -35,7 +35,7 @@ const useChatStore = create((set, get) => ({
   messages: [],
   isStreaming: false,
   selectedProvider: 'claude',
-  selectedModel: 'claude-sonnet-5-5',
+  selectedModel: 'claude-sonnet-5-6',
   contextTrimmed: null, // { trimmedCount, totalMessages, usedMessages }
   fileNotice: null, // { kind: 'sampled' | 'upload_failed', files: [{name, originalChars}] }
   attachmentNotice: null, // { count } — 앞서 올린 첨부를 요약으로 바꿔 보낸 개수
@@ -81,7 +81,7 @@ const useChatStore = create((set, get) => ({
         currentConversation: data.conversation,
         messages: data.messages,
         selectedProvider: data.conversation.provider || 'claude',
-        selectedModel: data.conversation.model || 'claude-sonnet-5-5',
+        selectedModel: data.conversation.model || 'claude-sonnet-5-6',
       });
     } catch (error) {
       console.error('대화 로드 실패:', error);
@@ -104,7 +104,7 @@ const useChatStore = create((set, get) => ({
       attachmentNotice: null,
       lastUsage: null,
       selectedProvider: provider || selectedProvider || 'claude',
-      selectedModel: model || selectedModel || 'claude-sonnet-5-5',
+      selectedModel: model || selectedModel || 'claude-sonnet-5-6',
     });
   },
 
