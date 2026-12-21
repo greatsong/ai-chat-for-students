@@ -8,6 +8,26 @@
  * 상황에 따라 전체 학생에게 열어야 할 때는 설정 페이지에서 해당 모델의 잠금을 해제하면 된다.
  */
 
+/**
+ * 교체된 모델 → 후속 모델.
+ * 배포 전에 열어 둔 화면이나 아직 갱신되지 않은 화면은 옛 이름을 보낸다. 허용목록·학생 잠금 검사 전에
+ * 후속 모델로 바꿔, 채팅이 거부되지 않으면서 후속 모델의 잠금이 그대로 적용되게 한다.
+ */
+export const RETIRED_MODEL_SUCCESSORS = {
+  'claude-sonnet-5-5': 'claude-sonnet-5-6',
+  'claude-opus-5-5': 'claude-opus-5-6',
+  'gpt-6.1-sol': 'gpt-6.2-sol',
+  'gemini-3.8-flash': 'gemini-helium',
+  'gemini-4-argon': 'gemini-4-carbon',
+  'gemini-3.1-pro-preview': 'gemini-4-neon',
+};
+
+export function resolveRetiredModel(model) {
+  return Object.hasOwn(RETIRED_MODEL_SUCCESSORS, model ?? '')
+    ? RETIRED_MODEL_SUCCESSORS[model]
+    : model;
+}
+
 export const DEFAULT_STUDENT_RESTRICTED_MODELS = ['claude-opus-5-6'];
 
 /**
